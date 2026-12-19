@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INCIRA for Design Services | انسيرا لخدمات التصميم</title>
+<meta name="description" content="INCIRA for Design Services is a design studio in Al Ain, Abu Dhabi, UAE, offering design services, artwork for print and mobile apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F7F9;
+    --ink:#1B2230;
+    --muted:#5B6474;
+    --rule:#C9CED8;
+    --c:#00A3D9;
+    --m:#D6246E;
+    --y:#F2C200;
+    --k:#1B2230;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:"Readex Pro",system-ui,sans-serif;font-weight:300;
+    font-size:1.0625rem;line-height:1.6;
+  }
+  a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+  a:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* Hero: a print proof sheet */
+  .sheet{position:relative;margin:40px auto 0;padding:72px 0 64px}
+  .crop{position:absolute;width:28px;height:28px;border-color:var(--ink);border-style:solid;border-width:0}
+  .crop.tl{top:0;left:0;border-top-width:1px;border-left-width:1px}
+  .crop.tr{top:0;right:0;border-top-width:1px;border-right-width:1px}
+  .crop.bl{bottom:0;left:0;border-bottom-width:1px;border-left-width:1px}
+  .crop.br{bottom:0;right:0;border-bottom-width:1px;border-right-width:1px}
+  .reg{position:absolute;top:-14px;left:50%;width:28px;height:28px;transform:translateX(-50%)}
+  .mark{
+    font-weight:700;letter-spacing:-.04em;line-height:.85;
+    font-size:clamp(4.5rem,19vw,13.5rem);
+    position:relative;display:inline-block;
+  }
+  .mark span{position:relative}
+  .mark .ghost{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none}
+  .mark .g1{color:var(--c);transform:translate(-4px,2px);opacity:.85}
+  .mark .g2{color:var(--m);transform:translate(3px,-2px);opacity:.8}
+  .mark .base{color:var(--ink);mix-blend-mode:multiply}
+  .names{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:36px;align-items:end}
+  .names p{font-size:1.25rem;font-weight:400}
+  .names .ar{text-align:right;font-size:1.5rem}
+  .bar{display:flex;height:10px;margin-top:40px;max-width:220px}
+  .bar i{flex:1}
+
+  /* Bilingual sections */
+  section{border-top:1px solid var(--rule);padding:56px 0}
+  .bi{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+  .bi > div{max-width:62ch}
+  .bi [dir=rtl]{justify-self:end;text-align:right;line-height:1.85}
+  h2{font-weight:600;font-size:1.5rem;line-height:1.2;margin-bottom:16px;letter-spacing:-.01em}
+  [dir=rtl] h2{letter-spacing:0}
+  p + p{margin-top:12px}
+  ul.svc{list-style:none}
+  ul.svc li{padding:14px 0;border-bottom:1px solid var(--rule)}
+  ul.svc li:first-child{border-top:1px solid var(--rule)}
+  ul.svc b{font-weight:600;display:block}
+  ul.svc small{color:var(--muted);font-size:.875rem}
+  dl.reg-info{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;font-size:.95rem}
+  dl.reg-info dt{color:var(--muted)}
+  [dir=rtl] dl.reg-info{text-align:right}
+
+  footer{border-top:1px solid var(--ink);padding:28px 0 48px;font-size:.875rem;color:var(--muted)}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  @media (max-width:720px){
+    .sheet{padding:56px 0 48px}
+    .names,.bi{grid-template-columns:1fr;gap:28px}
+    .names .ar{text-align:right}
+    .bi [dir=rtl]{justify-self:stretch}
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="sheet">
+    <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+    <svg class="reg" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="7" fill="none" stroke="#1B2230" stroke-width="1"/><path d="M14 0v28M0 14h28" stroke="#1B2230" stroke-width="1"/></svg>
+    <h1 class="mark" aria-label="INCIRA">
+      <span class="ghost g1" aria-hidden="true">INCIRA</span>
+      <span class="ghost g2" aria-hidden="true">INCIRA</span>
+      <span class="base">INCIRA</span>
+    </h1>
+    <div class="names">
+      <p>INCIRA for Design Services<br><span style="color:var(--muted);font-size:1rem">Design studio in Al Ain, Abu Dhabi</span></p>
+      <p class="ar" dir="rtl" lang="ar">انسيرا لخدمات التصميم<br><span style="color:var(--muted);font-size:1rem">استوديو تصميم في العين، أبوظبي</span></p>
+    </div>
+    <div class="bar" aria-hidden="true"><i style="background:var(--c)"></i><i style="background:var(--m)"></i><i style="background:var(--y)"></i><i style="background:var(--k)"></i></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="about-en">
+    <div class="bi">
+      <div>
+        <h2 id="about-en">About us</h2>
+        <p>INCIRA for Design Services is a licensed design establishment based in Al Ain, in the Emirate of Abu Dhabi. We design visual identities, printed materials and digital products for individuals and businesses across the UAE.</p>
+        <p>We also build and publish mobile apps that help people plan, calculate and keep track of their work.</p>
+      </div>
+      <div dir="rtl" lang="ar">
+        <h2>من نحن</h2>
+        <p>انسيرا لخدمات التصميم منشأة مرخصة مقرها مدينة العين في إمارة أبوظبي. نصمم الهويات البصرية والمطبوعات والمنتجات الرقمية للأفراد والشركات في دولة الإمارات.</p>
+        <p>ونطور أيضاً تطبيقات للجوال تساعد الناس على التخطيط والحساب ومتابعة أعمالهم.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="svc-en">
+    <div class="bi">
+      <div>
+        <h2 id="svc-en">Services</h2>
+        <ul class="svc">
+          <li><b>Design services</b><small>Brand identity, invitations, social media and digital design</small></li>
+          <li><b>Design and artwork for print</b><small>Print-ready files for cards, packaging, signage and 3D-printed pieces</small></li>
+          <li><b>Mobile apps</b><small>Simple, useful apps for iPhone and the web</small></li>
+        </ul>
+      </div>
+      <div dir="rtl" lang="ar">
+        <h2>خدماتنا</h2>
+        <ul class="svc">
+          <li><b>خدمات التصميم</b><small>الهوية البصرية، الدعوات، تصاميم السوشال ميديا والتصميم الرقمي</small></li>
+          <li><b>التصميم الفني للمطبوعات</b><small>ملفات جاهزة للطباعة للبطاقات والتغليف واللوحات والقطع المطبوعة ثلاثياً</small></li>
+          <li><b>تطبيقات الجوال</b><small>تطبيقات بسيطة ومفيدة للآيفون والويب</small></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="contact-en">
+    <div class="bi">
+      <div>
+        <h2 id="contact-en">Company details and contact</h2>
+        <dl class="reg-info">
+          <dt>Legal name</dt><dd>INCIRA for Design Services</dd>
+          <dt>Legal form</dt><dd>Sole establishment</dd>
+          <dt>Licence no.</dt><dd>CN-6516718</dd>
+          <dt>Issued by</dt><dd>Abu Dhabi Registration Authority</dd>
+          <dt>Location</dt><dd>Al Ain, Abu Dhabi, United Arab Emirates</dd>
+          <dt>Email</dt><dd><a href="mailto:incira.ae@hotmail.com">incira.ae@hotmail.com</a></dd>
+        </dl>
+      </div>
+      <div dir="rtl" lang="ar">
+        <h2>بيانات المنشأة والتواصل</h2>
+        <dl class="reg-info">
+          <dt>الاسم القانوني</dt><dd>انسيرا لخدمات التصميم</dd>
+          <dt>الشكل القانوني</dt><dd>مؤسسة فردية</dd>
+          <dt>رقم الرخصة</dt><dd>CN-6516718</dd>
+          <dt>جهة الإصدار</dt><dd>سلطة أبوظبي للتسجيل</dd>
+          <dt>الموقع</dt><dd>العين، أبوظبي، الإمارات العربية المتحدة</dd>
+          <dt>البريد</dt><dd><a href="mailto:incira.ae@hotmail.com">incira.ae@hotmail.com</a></dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 INCIRA for Design Services</span>
+    <span><a href="privacy.html">Privacy policy</a> | <a href="privacy.html#ar" lang="ar">سياسة الخصوصية</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
