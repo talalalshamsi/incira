@@ -131,5 +131,5 @@ test('styling shows the 200 AED refundable security deposit',async t=>{
  const p=await page(t);p.pick('تنسيق مناسبة');
  const hint=[...p.d.querySelectorAll('[data-order-kind="coordination"] .hint')].map(x=>x.textContent).join(' ');
  assert.match(hint,/التأمين 200 درهم قابل للاسترداد/);
- assert.doesNotMatch(hint,/500 درهم/);
+ assert.doesNotMatch(hint,/500 درهم|يعفيك/);
 });
