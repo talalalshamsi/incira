@@ -554,6 +554,7 @@ footer .logo .logo-img{width:158px;height:85px;aspect-ratio:auto;max-width:none;
               <div><label for="occasion">نوع المناسبة</label><input id="occasion" disabled maxlength="120" placeholder="مثال: استقبال مولود"></div>
               <div><label for="date">تاريخ المناسبة <span class="req">*</span></label><input id="date" type="date" disabled></div>
             </div>
+            <label for="venueAddress">عنوان مكان المناسبة <span class="req">*</span></label><input id="venueAddress" disabled maxlength="400" autocomplete="street-address" placeholder="البيت أو القاعة، الشارع، ورقم البيت">
             <p class="hint" id="coordNotice">يفضّل الطلب قبل المناسبة بأسبوع. الموعد غير محجوز لين نتفق وتدفع العربون.</p>
           </div>
           <div data-order-kind="print3d" hidden>
@@ -675,7 +676,7 @@ const valueOf=id=>orderField(id).value.trim();
 const approvedPackages=new Set(["image-template","image-custom","video-template","video-custom"]);
 const normalizeDigits=v=>v.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632)));
 const kindOf=Object.freeze({"دعوة رقمية":"invite","منتج رقمي آخر":"digital-other","تنسيق مناسبة":"coordination","طباعة ثلاثية الأبعاد":"print3d"});
-const requiredByKind=Object.freeze({invite:["digitalPackage"],"digital-other":[],coordination:["area","date"],print3d:["emirate","area","address","quantity"]});
+const requiredByKind=Object.freeze({invite:["digitalPackage"],"digital-other":[],coordination:["area","date","venueAddress"],print3d:["emirate","area","address","quantity"]});
 const labels=Object.freeze({invite:"سجّل الطلب","digital-other":"سجّل الطلب",coordination:"سجّل طلب أسعار التنسيق",print3d:"سجّل طلب التسعير"});
 const uaeToday=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dubai",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 let sendingRequest=false;
@@ -725,14 +726,16 @@ function buildOrder(){
   if(type==="invite"||type==="digital-other"){
     const pack=type==="digital-other"?"other-digital":valueOf("digitalPackage");
     if(type==="invite"&&!approvedPackages.has(pack))throw Error("اختر باقة الدعوة الرقمية.");
-    workflow={kind:"digital",package:pack};
+    workflow={kind:"digital",package:pack,...(valueOf("inviteOccasion")?{occasion:valueOf("inviteOccasion")}:{}),...(/^\d{4}-\d{2}-\d{2}$/.test(valueOf("inviteDate"))?{eventDate:valueOf("inviteDate")}:{})};
   }else if(type==="coordination"){
     const eventDate=valueOf("date"),area=valueOf("area");
     if(!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)||eventDate<uaeToday())throw Error("اختر تاريخ مناسبة صالحًا من اليوم.");
     if(!area)throw Error("أدخل اسم المنطقة داخل العين.");
+    const venueAddress=valueOf("venueAddress");
+    if(!venueAddress)throw Error("أدخل عنوان مكان المناسبة.");
     const coordPackage=valueOf("coordPackage");
     if(coordPackage&&!["coord-1","coord-2","coord-3"].includes(coordPackage))throw Error("اختر باقة تنسيق صالحة.");
-    workflow={kind:"coordination",eventDate,emirate:"العين",area,...(coordPackage?{package:coordPackage}:{})};
+    workflow={kind:"coordination",eventDate,emirate:"العين",area,venueAddress,...(valueOf("occasion")?{occasion:valueOf("occasion")}:{}),...(coordPackage?{package:coordPackage}:{})};
     legacy.occasion=valueOf("occasion");legacy.delivery=eventDate;legacy.emirate="العين";
   }else{
     const raw=normalizeDigits(valueOf("quantity")),quantity=Number(raw);
@@ -754,7 +757,7 @@ function buildOrder(){
     notes.push("التسليم: إلكتروني");
     notes.push("الباقة: "+(type==="invite"?orderField("digitalPackage").selectedOptions[0].textContent.trim():"منتج رقمي آخر · السعر بعد المراجعة"));
   }else if(type==="coordination"){
-    notes.push("المنطقة: "+workflow.area);
+    notes.push("المنطقة: "+workflow.area,"عنوان المناسبة: "+workflow.venueAddress);
     if(workflow.package)notes.push("الباقة: "+orderField("coordPackage").selectedOptions[0].textContent.trim());
   }else{
     notes.push("المنطقة: "+workflow.area,"عنوان التوصيل: "+workflow.address);
