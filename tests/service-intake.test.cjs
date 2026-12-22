@@ -1,0 +1,110 @@
+const {JSDOM}=require(process.env.JSDOM_PATH||'jsdom');
+const fs=require('node:fs'),crypto=require('node:crypto');
+const test=require('node:test'),assert=require('node:assert/strict');
+const html=fs.readFileSync(process.argv[2]||'index.html','utf8');
+const pending='incira_pending_request_v1';
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function page(t,{saved,fail=false,preview=false,replay=false,badResponse=false}={}){
+ const calls=[];
+ const dom=new JSDOM(preview?html.replace('<head>','<head><meta name="incira-order-endpoint" content="/request">'):html,{url:'https://incira.ae/',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){
+   if(saved)w.sessionStorage.setItem(pending,saved);
+   Object.defineProperty(w.crypto,'subtle',{value:crypto.webcrypto.subtle});
+   w.TextEncoder=TextEncoder;
+   w.fetch=async(url,o)=>{const payload=JSON.parse(o.body);calls.push({url,payload});if(fail)throw Error('offline');return {ok:true,status:replay?200:201,json:async()=>({ok:true,id:badResponse?'external-wrong-reference':payload.id})}};
+   w.matchMedia=()=>({matches:false,addEventListener(){}});w.scrollTo=()=>{};w.IntersectionObserver=class{observe(){}};
+ }});
+ t.after(()=>dom.window.close());
+ const w=dom.window,d=w.document,$=id=>d.getElementById(id);
+ const pick=(value)=>{$('service').value=value;$('service').dispatchEvent(new w.Event('change',{bubbles:true}));};
+ const click=selector=>d.querySelector(selector).dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true}));
+ const fill=(values)=>{for(const [k,v] of Object.entries({name:'اختبار الزبون',phone:'٠٥٠٠٠٠٠٠٠٠',details:'تفاصيل اختبار',...values}))$(k).value=v;};
+ const submit=async()=>{$('orderForm').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));await delay(35);};
+ return {w,d,$,calls,pick,click,fill,submit};
+}
+test('digital shows approved packages and sends no physical fields even if stale values exist',async t=>{
+ const p=await page(t);
+ p.pick('دعوة رقمية');
+ p.fill({digitalPackage:'video-custom',emirate:'دبي',address:'عنوان قديم',date:'2030-01-02'});
+ assert.deepEqual([...p.$('digitalPackage').options].map(o=>o.textContent.trim()).filter(x=>x.includes('درهم')).map(x=>Number(x.match(/\d+/)[0])),[20,45,55,65]);
+ assert.equal(p.$('emirate').disabled,true);
+ assert.equal(p.$('address').disabled,true);
+ assert.equal(p.$('date').disabled,true);
+ await p.submit();
+ assert.equal(p.calls.length,1);
+ assert.deepEqual(p.calls[0].payload.workflow,{kind:'digital',package:'video-custom'});
+ assert.equal(p.calls[0].payload.emirate,'');
+ assert.equal(p.calls[0].payload.delivery,'');
+ assert.equal(p.calls[0].payload.phone,'0500000000');
+ assert.equal(p.$('orderWhatsApp').hidden,true);
+ assert.match(p.$('orderStatus').textContent,new RegExp(p.calls[0].payload.id));
+});
+test('an unpriced digital item does not inherit an invitation price',async t=>{
+ const p=await page(t);p.pick('منتج رقمي آخر');p.fill({digitalPackage:'other-digital'});
+ assert.equal(p.$('digitalPackage').disabled,true);
+ assert.match(p.$('digitalPriceNote').textContent,/بعد مراجعة/);
+ await p.submit();
+ assert.deepEqual(p.calls[0].payload.workflow,{kind:'digital',package:'other-digital'});
+ assert.equal(p.calls[0].payload.service,'دعوة رقمية');
+});
+test('coordination service card selects form; short notice remains submittable and creates WhatsApp draft only after save',async t=>{
+ const p=await page(t,{preview:true,replay:true});
+ p.click('.svc[data-svc="تنسيق مناسبة"]');
+ const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ p.fill({date,area:'القطارة'});
+ assert.match(p.$('coordNotice').textContent,/أسبوع/);
+ assert.equal(p.$('emirate').disabled,true);
+ assert.equal(p.$('orderWhatsApp').hidden,true);
+ await p.submit();
+ assert.equal(p.calls.length,1);
+ assert.equal(p.calls[0].url,'https://incira.ae/request');
+ assert.deepEqual(p.calls[0].payload.workflow,{kind:'coordination',eventDate:date,emirate:'العين',area:'القطارة'});
+ assert.equal(p.$('orderWhatsApp').hidden,false);
+ assert.match(decodeURIComponent(p.$('orderWhatsApp').href),new RegExp(p.calls[0].payload.id));
+ assert.match(p.$('orderWhatsApp').textContent,/أسعار التنسيق/);
+});
+test('3D requires a delivery address and quantity; no physical data is included after switching to digital',async t=>{
+ const p=await page(t);p.pick('طباعة ثلاثية الأبعاد');
+ p.fill({emirate:'دبي',area:'وسط دبي',quantity:'٢',inspiration:'https://example.com/photo'});
+ await p.submit();assert.equal(p.calls.length,0);assert.match(p.$('orderStatus').textContent,/عنوان/);
+ p.fill({address:'عنوان تجريبي'});
+ await p.submit();assert.equal(p.calls.length,1);
+ assert.deepEqual(p.calls[0].payload.workflow,{kind:'print3d',quantity:2,emirate:'دبي',area:'وسط دبي',address:'عنوان تجريبي',inspiration:'https://example.com/photo'});
+ assert.equal(p.calls[0].payload.quantity,'2');
+ p.pick('دعوة رقمية');p.fill({digitalPackage:'image-template'});
+ await p.submit();
+ assert.deepEqual(p.calls[1].payload.workflow,{kind:'digital',package:'image-template'});
+});
+test('unconfirmed requests do not offer WhatsApp and retry after refresh keeps opaque ID without customer text',async t=>{
+ const p=await page(t,{fail:true});p.pick('طباعة ثلاثية الأبعاد');const fields={emirate:'العين',area:'القطارة',address:'عنوان تجريبي',quantity:'١'};p.fill(fields);
+ await p.submit();assert.equal(p.calls.length,1);assert.equal(p.$('orderWhatsApp').hidden,true);
+ const value=p.w.sessionStorage.getItem(pending);
+ assert.doesNotMatch(value,/اختبار الزبون|0500000000|عنوان تجريبي/);
+ const re=await page(t,{saved:value});re.pick('طباعة ثلاثية الأبعاد');re.fill(fields);
+ await re.submit();assert.equal(re.calls[0].payload.id,p.calls[0].payload.id);
+ assert.equal(re.$('orderWhatsApp').hidden,false);
+ await re.submit();assert.equal(re.calls.length,1);
+});
+test('mismatched server reference never shows success or enables WhatsApp',async t=>{
+ const p=await page(t,{badResponse:true});p.pick('تنسيق مناسبة');p.fill({date:'2030-01-02',area:'العين'});
+ await p.submit();assert.equal(p.calls.length,1);assert.equal(p.$('orderWhatsApp').hidden,true);
+ assert.match(p.$('orderStatus').textContent,/لم نتأكد/);
+});
+test('a digital invitation never exposes the live city or quantity fields',async t=>{
+ const p=await page(t);p.pick('دعوة رقمية');
+ assert.equal(p.$('emirate').disabled,true);
+ assert.equal(p.$('quantity').disabled,true);
+});
+test('information survives today’s legacy API: package and separate occasion, no delivery address',async t=>{
+ const p=await page(t);p.pick('دعوة رقمية');
+ p.fill({digitalPackage:'video-custom',inviteOccasion:'عرس',inviteDate:'2030-01-02',emirate:'دبي',area:'عنوان قديم',address:'عنوان قديم',quantity:'5'});
+ await p.submit();const data=p.calls[0].payload;
+ assert.equal(data.occasion,'عرس');assert.equal(data.emirate,'');assert.equal(data.quantity,'');assert.equal(data.delivery,'');
+ assert.match(data.details,/تصميم فيديو جديد · 65 درهم/);
+ assert.match(data.details,/تاريخ المناسبة: 2030-01-02/);
+ assert.doesNotMatch(data.details,/عنوان قديم|دبي/);
+});
+test('physical delivery address survives current Worker details column',async t=>{
+ const p=await page(t);p.pick('طباعة ثلاثية الأبعاد');
+ p.fill({emirate:'دبي',area:'منطقة تجريبية',address:'عنوان تجريبي',quantity:'٢'});
+ await p.submit();assert.match(p.calls[0].payload.details,/عنوان التوصيل: عنوان تجريبي/);
+});
