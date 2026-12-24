@@ -50,14 +50,14 @@ test('coordination service card selects form; short notice remains submittable a
  const p=await page(t,{preview:true,replay:true});
  p.click('.svc[data-svc="تنسيق مناسبة"]');
  const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
- p.fill({date,area:'القطارة'});
+ p.fill({date,area:'القطارة',venueAddress:'بيت 12، شارع الجيمي'});
  assert.match(p.$('coordNotice').textContent,/أسبوع/);
  assert.equal(p.$('emirate').disabled,true);
  assert.equal(p.$('orderWhatsApp').hidden,true);
  await p.submit();
  assert.equal(p.calls.length,1);
  assert.equal(p.calls[0].url,'https://incira.ae/request');
- assert.deepEqual(p.calls[0].payload.workflow,{kind:'coordination',eventDate:date,emirate:'العين',area:'القطارة'});
+ assert.deepEqual(p.calls[0].payload.workflow,{kind:'coordination',eventDate:date,emirate:'العين',area:'القطارة',venueAddress:'بيت 12، شارع الجيمي'});
  assert.equal(p.$('orderWhatsApp').hidden,false);
  assert.match(decodeURIComponent(p.$('orderWhatsApp').href),new RegExp(p.calls[0].payload.id));
  assert.match(p.$('orderWhatsApp').textContent,/أسعار التنسيق/);
@@ -85,7 +85,7 @@ test('unconfirmed requests do not offer WhatsApp and retry after refresh keeps o
  await re.submit();assert.equal(re.calls.length,1);
 });
 test('mismatched server reference never shows success or enables WhatsApp',async t=>{
- const p=await page(t,{badResponse:true});p.pick('تنسيق مناسبة');p.fill({date:'2030-01-02',area:'العين'});
+ const p=await page(t,{badResponse:true});p.pick('تنسيق مناسبة');p.fill({date:'2030-01-02',area:'العين',venueAddress:'قاعة اختبار'});
  await p.submit();assert.equal(p.calls.length,1);assert.equal(p.$('orderWhatsApp').hidden,true);
  assert.match(p.$('orderStatus').textContent,/لم نتأكد/);
 });
@@ -107,4 +107,29 @@ test('physical delivery address survives current Worker details column',async t=
  const p=await page(t);p.pick('طباعة ثلاثية الأبعاد');
  p.fill({emirate:'دبي',area:'منطقة تجريبية',address:'عنوان تجريبي',quantity:'٢'});
  await p.submit();assert.match(p.calls[0].payload.details,/عنوان التوصيل: عنوان تجريبي/);
+});
+
+test('styling requires the venue address and stores it as its own field',async t=>{
+ const p=await page(t);p.pick('تنسيق مناسبة');
+ assert.equal(p.$('venueAddress').disabled,false);assert.equal(p.$('venueAddress').required,true);
+ p.fill({date:'2030-01-02',area:'الجيمي',coordPackage:'coord-2',occasion:'مولود'});
+ await p.submit();assert.equal(p.calls.length,0);assert.match(p.$('orderStatus').textContent,/عنوان مكان المناسبة/);
+ p.fill({venueAddress:'قاعة الورد، شارع 5'});await p.submit();
+ assert.equal(p.calls.length,1);
+ assert.deepEqual(p.calls[0].payload.workflow,{kind:'coordination',eventDate:'2030-01-02',emirate:'العين',area:'الجيمي',venueAddress:'قاعة الورد، شارع 5',occasion:'مولود',package:'coord-2'});
+ assert.match(p.calls[0].payload.details,/عنوان المناسبة: قاعة الورد/);
+});
+test('digital invitation keeps occasion and date as structured fields, still with no delivery',async t=>{
+ const p=await page(t);p.pick('دعوة رقمية');
+ p.fill({digitalPackage:'image-custom',inviteOccasion:'تخرج',inviteDate:'2030-05-06'});
+ assert.equal(p.$('venueAddress').disabled,true);
+ await p.submit();
+ assert.deepEqual(p.calls[0].payload.workflow,{kind:'digital',package:'image-custom',occasion:'تخرج',eventDate:'2030-05-06'});
+ assert.equal(p.calls[0].payload.emirate,'');assert.equal(p.calls[0].payload.delivery,'');
+});
+test('styling shows the 200 AED refundable security deposit',async t=>{
+ const p=await page(t);p.pick('تنسيق مناسبة');
+ const hint=[...p.d.querySelectorAll('[data-order-kind="coordination"] .hint')].map(x=>x.textContent).join(' ');
+ assert.match(hint,/التأمين 200 درهم قابل للاسترداد/);
+ assert.doesNotMatch(hint,/500 درهم|يعفيك/);
 });
