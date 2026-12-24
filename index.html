@@ -337,6 +337,8 @@ footer .logo .logo-img{width:158px;height:85px;aspect-ratio:auto;max-width:none;
   .trust b{font-size:13px;font-weight:500}
   .trust div{flex:1;font-size:13px;line-height:1.5;background:var(--pearl);border:1px solid rgba(212,175,55,.4);border-radius:8px;padding:12px 14px}
 }
+
+#orderForm [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -517,36 +519,64 @@ footer .logo .logo-img{width:158px;height:85px;aspect-ratio:auto;max-width:none;
     <div class="wrap">
       <div class="order reveal">
         <div class="side">
-          <div><h2>اطلب تصميمك</h2><p>عبّي التفاصيل واضغط «أرسل»، وبينفتح لك واتساب والرسالة جاهزة. نرد عليك بأسرع وقت.</p></div>
+          <div><h2>اطلب تصميمك</h2><p>اختر الخدمة وعبّي تفاصيلها، ثم سجّل الطلب. بنتواصل معك لتأكيد التفاصيل والعربون.</p></div>
           <p class="note-gold">المواعيد في المواسم تنحجز بسرعة، فاحجز موعدك بدري.</p>
         </div>
         <form id="orderForm">
           <div class="row">
-            <div><label for="name">الاسم <span class="req">*</span></label><input id="name" required placeholder="اسمك الكريم"></div>
+            <div><label for="name">الاسم <span class="req">*</span></label><input id="name" required maxlength="120" autocomplete="name" placeholder="اسمك الكريم"></div>
             <div><label for="service">الخدمة <span class="req">*</span></label>
               <select id="service" required>
                 <option value="">اختر الخدمة</option>
                 <option>دعوة رقمية</option>
+                <option>منتج رقمي آخر</option>
                 <option>تنسيق مناسبة</option>
                 <option>طباعة ثلاثية الأبعاد</option>
-                <option>أكثر من خدمة</option>
               </select></div>
           </div>
-          <div class="row">
-            <div><label for="occasion">المناسبة</label><input id="occasion" placeholder="عرس، مولود، تخرّج…"></div>
-            <div><label for="date">تاريخ المناسبة</label><input id="date" type="date"></div>
+          <div data-order-kind="invite digital-other" hidden>
+            <label for="digitalPackage" id="digitalPackageLabel">باقة الدعوة <span class="req">*</span></label>
+            <select id="digitalPackage" disabled>
+              <option value="">اختر الباقة</option>
+              <option value="image-template">تصميم صورة جاهزة · 20 درهم</option>
+              <option value="image-custom">تصميم صورة جديدة · 45 درهم</option>
+              <option value="video-template">تصميم فيديو جاهز · 55 درهم</option>
+              <option value="video-custom">تصميم فيديو جديد · 65 درهم</option>
+            </select>
+            <div class="row"><div><label for="inviteOccasion">المناسبة</label><input id="inviteOccasion" disabled maxlength="120" placeholder="عرس، مولود، تخرّج…"></div><div><label for="inviteDate">تاريخ المناسبة (اختياري)</label><input id="inviteDate" disabled type="date"></div></div>
+            <p class="hint" id="digitalPriceNote">التسليم إلكتروني. ما تحتاج تدخل عنوان توصيل.</p>
           </div>
-          <div class="row">
-            <div><label for="emirate">المدينة أو الإمارة</label><select id="emirate"><option value="">اختر المدينة أو الإمارة</option><option>أبوظبي</option><option>دبي</option><option>الشارقة</option><option>عجمان</option><option>أم القيوين</option><option>رأس الخيمة</option><option>الفجيرة</option><option>العين</option></select></div>
-            <div><label for="quantity">الكمية أو عدد الضيوف</label><input id="quantity" inputmode="numeric" placeholder="مثال: 24"></div>
+          <div data-order-kind="coordination" hidden>
+            <p class="hint">تنسيق المناسبات متاح داخل العين فقط. التأمين 200 درهم قابل للاسترداد عند إعادة الأغراض بحالتها.</p>
+            <label for="coordPackage">باقة التنسيق (اختياري)</label>
+            <select id="coordPackage" disabled><option value="">أحتاج مساعدة في اختيار الباقة</option><option value="coord-1">الباقة الأولى · 350 درهم</option><option value="coord-2">الباقة الثانية · 550 درهم</option><option value="coord-3">الباقة الثالثة · 750 درهم</option></select>
+            <div class="row">
+              <div><label for="occasion">نوع المناسبة</label><input id="occasion" disabled maxlength="120" placeholder="مثال: استقبال مولود"></div>
+              <div><label for="date">تاريخ المناسبة <span class="req">*</span></label><input id="date" type="date" disabled></div>
+            </div>
+            <label for="venueAddress">عنوان مكان المناسبة <span class="req">*</span></label><input id="venueAddress" disabled maxlength="400" autocomplete="street-address" placeholder="البيت أو القاعة، الشارع، ورقم البيت">
+            <p class="hint" id="coordNotice">يفضّل الطلب قبل المناسبة بأسبوع. الموعد غير محجوز لين نتفق وتدفع العربون.</p>
           </div>
-          <div><label for="details">التفاصيل <span class="req">*</span></label><textarea id="details" required placeholder="الأسماء، الألوان، الستايل اللي يعجبك…"></textarea></div>
+          <div data-order-kind="print3d" hidden>
+            <p class="hint">السعر حسب التفاصيل والكمية، ونأكد لك المدة ورسوم التوصيل قبل العربون.</p>
+            <div class="row">
+              <div><label for="quantity">الكمية <span class="req">*</span></label><input id="quantity" inputmode="numeric" disabled maxlength="6" placeholder="مثال: 24"></div>
+              <div><label for="emirate">إمارة التوصيل <span class="req">*</span></label><select id="emirate" disabled><option value="">اختر إمارة التوصيل</option><option>أبوظبي</option><option>دبي</option><option>الشارقة</option><option>عجمان</option><option>أم القيوين</option><option>رأس الخيمة</option><option>الفجيرة</option><option>العين</option></select></div>
+            </div>
+          </div>
+          <div data-order-kind="coordination print3d" hidden>
+            <label for="area">المنطقة <span class="req">*</span></label><input id="area" disabled maxlength="120" placeholder="اسم المنطقة">
+          </div>
+          <div data-order-kind="print3d" hidden>
+            <div><label for="address">عنوان التوصيل <span class="req">*</span></label><input id="address" disabled maxlength="400" autocomplete="street-address" placeholder="الشارع، المبنى، ورقم البيت أو الشقة"></div>
+            <div><label for="inspiration">صورة أو فكرة للقطعة (اختياري)</label><input id="inspiration" disabled maxlength="400" placeholder="رابط صورة أو وصف مختصر"><p class="hint">تقدر ترفق الصورة في واتساب بعد ما ينحفظ طلبك.</p></div>
+          </div>
+          <div><label for="details">التفاصيل <span class="req">*</span></label><textarea id="details" required maxlength="2000" placeholder="الأسماء، الألوان، الستايل اللي يعجبك…"></textarea></div>
           <div><label for="phone">رقم التواصل <span class="req">*</span></label><input id="phone" type="tel" autocomplete="tel" required maxlength="40"></div>
           <p class="hint">بإرسال الطلب توافق على حفظ بيانات التواصل والتفاصيل لمعالجة طلبك.</p>
           <button class="btn btn-wine" type="submit">سجّل الطلب</button>
           <p id="orderStatus" role="status" aria-live="polite"></p>
           <a id="orderWhatsApp" class="btn btn-line" hidden target="_blank" rel="noopener">متابعة عبر واتساب</a>
-          <p class="hint">عندك صورة أو فكرة؟ أرسلها في نفس المحادثة بعد ما ينفتح واتساب.</p>
         </form>
       </div>
     </div>
@@ -610,7 +640,7 @@ setInterval(() => { rot.classList.add("out"); setTimeout(() => { wi = (wi+1) % w
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.12, rootMargin:"0px 0px -40px 0px"});
 document.querySelectorAll(".reveal").forEach((el,i) => { el.style.transitionDelay = (i % 4) * 80 + "ms"; io.observe(el); });
 
-document.querySelectorAll(".svc,#go3d").forEach(c => c.addEventListener("click", () => { document.getElementById("service").value = c.dataset.svc; }));
+document.querySelectorAll(".svc,#go3d").forEach(c => c.addEventListener("click", () => { document.getElementById("service").value = c.dataset.svc; updateOrderFields(); }));
 
 const lb = document.getElementById("lb");
 document.querySelectorAll(".gallery img").forEach(img => img.addEventListener("click", () => { const big = lb.querySelector("img"); big.src = img.src; big.alt = img.alt; lb.classList.add("on"); }));
@@ -635,34 +665,161 @@ const tt = (ev, p) => { if (!window.inciraTrack) return; try { window.ttq && ttq
 document.querySelectorAll('.js-wa, #wa3d').forEach(a => a.addEventListener('click', () => tt('Contact', {content_name: 'WhatsApp'})));
 document.querySelectorAll('.js-ig').forEach(a => a.addEventListener('click', () => tt('ClickButton', {content_name: 'Instagram'})));
 document.querySelectorAll('#go3d, .svc').forEach(a => a.addEventListener('click', () => tt('ViewContent', {content_name: a.dataset.svc || ''})));
-// A double tap must not open two WhatsApp messages; an edited request or a later retry still goes through (fix from PR #19).
-let lastOrderHandoff = null;
-let pendingRequest = null;
-let sendingRequest = false;
-document.getElementById("orderForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  if(sendingRequest)return;
-  const v=id=>document.getElementById(id).value.trim();
-  const status=document.getElementById("orderStatus"), wa=document.getElementById("orderWhatsApp"), btn=e.currentTarget.querySelector('button[type="submit"]');
-  const payload={name:v("name"),phone:v("phone"),service:v("service"),occasion:v("occasion"),delivery:v("date"),emirate:v("emirate"),quantity:v("quantity"),details:v("details")};
-  if(payload.phone.replace(/[^0-9٠-٩۰-۹]/g,"").length<8){status.textContent="يرجى إدخال رقم تواصل صحيح.";return;}
-  const signature=JSON.stringify(payload);
-  if(!pendingRequest||pendingRequest.signature!==signature)pendingRequest={signature,id:crypto.randomUUID()};
-  const id=pendingRequest.id;
-  const msg=["طلب من إنسيرا INCIRA","المرجع: "+id,...Object.entries(payload).filter(([,value])=>value).map(([key,value])=>({name:"الاسم",phone:"الهاتف",service:"الخدمة",occasion:"المناسبة",delivery:"التاريخ",emirate:"الإمارة",quantity:"الكمية",details:"التفاصيل"}[key])+": "+value)].join("\n");
-  wa.href=waBase+"?text="+encodeURIComponent(msg);wa.hidden=false;
-  sendingRequest=true;btn.disabled=true;status.textContent="جاري تسجيل الطلب…";
-  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
+// One workflow on the existing order form. Only the fields for the selected service are sent.
+const PENDING_KEY="incira_pending_request_v1";
+const orderForm=document.getElementById("orderForm");
+const orderStatus=document.getElementById("orderStatus");
+const orderWa=document.getElementById("orderWhatsApp");
+const submitOrder=orderForm.querySelector('button[type="submit"]');
+const orderField=id=>document.getElementById(id);
+const valueOf=id=>orderField(id).value.trim();
+const approvedPackages=new Set(["image-template","image-custom","video-template","video-custom"]);
+const normalizeDigits=v=>v.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632)));
+const kindOf=Object.freeze({"دعوة رقمية":"invite","منتج رقمي آخر":"digital-other","تنسيق مناسبة":"coordination","طباعة ثلاثية الأبعاد":"print3d"});
+const requiredByKind=Object.freeze({invite:["digitalPackage"],"digital-other":[],coordination:["area","date","venueAddress"],print3d:["emirate","area","address","quantity"]});
+const labels=Object.freeze({invite:"سجّل الطلب","digital-other":"سجّل الطلب",coordination:"سجّل طلب أسعار التنسيق",print3d:"سجّل طلب التسعير"});
+const uaeToday=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dubai",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+let sendingRequest=false;
+function hideOrderFollowUp(){orderWa.hidden=true;orderWa.removeAttribute("href");}
+function updateCoordNotice(){
+  const selected=valueOf("date");
+  const days=(Date.parse(selected)-Date.parse(uaeToday()))/86400000;
+  orderField("coordNotice").textContent=days>=0&&days<7
+    ?"الموعد خلال أقل من أسبوع. تقدر ترسل الطلب ونأكد لك التوفر قبل العربون."
+    :"يفضّل الطلب قبل المناسبة بأسبوع. الموعد غير محجوز لين نتفق وتدفع العربون.";
+}
+function updateOrderFields(clearStatus=true){
+  const selected=kindOf[valueOf("service")]||"";
+  const needed=requiredByKind[selected]||[];
+  for(const group of orderForm.querySelectorAll("[data-order-kind]")){
+    const visible=group.dataset.orderKind.split(/\s+/).includes(selected);
+    group.hidden=!visible;
+    for(const el of group.querySelectorAll("input,select,textarea")){
+      const available=visible&&(el.id!=="digitalPackage"||selected==="invite");
+      el.hidden=!available;
+      el.disabled=!available;
+      el.required=available&&needed.includes(el.id);
+    }
+  }
+  orderField("digitalPackageLabel").hidden=selected!=="invite";
+  orderField("digitalPriceNote").textContent=selected==="digital-other"
+    ?"تسليم إلكتروني بدون توصيل. نأكد لك السعر بعد مراجعة طلبك."
+    :"التسليم إلكتروني. ما تحتاج تدخل عنوان توصيل.";
+  orderField("date").min=uaeToday();
+  orderField("area").placeholder=selected==="coordination"?"اسم المنطقة داخل العين":"اسم المنطقة";
+  submitOrder.textContent=labels[selected]||"سجّل الطلب";
+  if(clearStatus&&!sendingRequest){hideOrderFollowUp();orderStatus.textContent="";}
+  updateCoordNotice();
+}
+orderField("service").addEventListener("change",()=>updateOrderFields());
+orderField("date").addEventListener("change",updateCoordNotice);
+orderForm.addEventListener("input",()=>{if(!sendingRequest){hideOrderFollowUp();orderStatus.textContent="";}});
+updateOrderFields(false);
+function buildOrder(){
+  const selected=valueOf("service"),type=kindOf[selected];
+  if(!type)throw Error("اختر نوع الخدمة أولاً.");
+  if(!valueOf("name")||!valueOf("details"))throw Error("أدخل الاسم وتفاصيل الطلب.");
+  const phone=normalizeDigits(valueOf("phone")),digits=phone.replace(/[^0-9]/g,"");
+  if(digits.length<8||digits.length>15||!/^[+0-9\s().-]+$/.test(phone))throw Error("يرجى إدخال رقم تواصل صحيح.");
+  const legacy={name:valueOf("name"),phone,service:type==="digital-other"?"دعوة رقمية":selected,occasion:"",delivery:"",emirate:"",quantity:"",details:valueOf("details")};
+  let workflow;
+  if(type==="invite"||type==="digital-other"){
+    const pack=type==="digital-other"?"other-digital":valueOf("digitalPackage");
+    if(type==="invite"&&!approvedPackages.has(pack))throw Error("اختر باقة الدعوة الرقمية.");
+    workflow={kind:"digital",package:pack,...(valueOf("inviteOccasion")?{occasion:valueOf("inviteOccasion")}:{}),...(/^\d{4}-\d{2}-\d{2}$/.test(valueOf("inviteDate"))?{eventDate:valueOf("inviteDate")}:{})};
+  }else if(type==="coordination"){
+    const eventDate=valueOf("date"),area=valueOf("area");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)||eventDate<uaeToday())throw Error("اختر تاريخ مناسبة صالحًا من اليوم.");
+    if(!area)throw Error("أدخل اسم المنطقة داخل العين.");
+    const venueAddress=valueOf("venueAddress");
+    if(!venueAddress)throw Error("أدخل عنوان مكان المناسبة.");
+    const coordPackage=valueOf("coordPackage");
+    if(coordPackage&&!["coord-1","coord-2","coord-3"].includes(coordPackage))throw Error("اختر باقة تنسيق صالحة.");
+    workflow={kind:"coordination",eventDate,emirate:"العين",area,venueAddress,...(valueOf("occasion")?{occasion:valueOf("occasion")}:{}),...(coordPackage?{package:coordPackage}:{})};
+    legacy.occasion=valueOf("occasion");legacy.delivery=eventDate;legacy.emirate="العين";
+  }else{
+    const raw=normalizeDigits(valueOf("quantity")),quantity=Number(raw);
+    const emirate=valueOf("emirate"),area=valueOf("area"),address=valueOf("address");
+    if(!/^[0-9]+$/.test(raw)||!Number.isInteger(quantity)||quantity<1||quantity>100000)throw Error("أدخل كمية صحيحة من 1 إلى 100000.");
+    if(!emirate||!area||!address)throw Error("أدخل الإمارة والمنطقة وعنوان التوصيل.");
+    const inspiration=valueOf("inspiration");
+    if(/^[a-z][a-z0-9+.\-]*:\/\//i.test(inspiration)&&!/^https:\/\//i.test(inspiration))throw Error("استخدم رابط صورة يبدأ بـ HTTPS أو اكتب وصفًا.");
+    workflow={kind:"print3d",quantity,emirate,area,address,...(inspiration?{inspiration}:{})};
+    legacy.emirate=emirate;legacy.quantity=String(quantity);
+  }
+  // The current production API still stores the legacy details column. Preserve
+  // the approved selection and physical delivery data there while keeping the
+  // structured contract for the next admin/Worker version.
+  const notes=[];
+  if(type==="invite"||type==="digital-other"){
+    legacy.occasion=valueOf("inviteOccasion");
+    if(valueOf("inviteDate"))notes.push("تاريخ المناسبة: "+valueOf("inviteDate"));
+    notes.push("التسليم: إلكتروني");
+    notes.push("الباقة: "+(type==="invite"?orderField("digitalPackage").selectedOptions[0].textContent.trim():"منتج رقمي آخر · السعر بعد المراجعة"));
+  }else if(type==="coordination"){
+    notes.push("المنطقة: "+workflow.area,"عنوان المناسبة: "+workflow.venueAddress);
+    if(workflow.package)notes.push("الباقة: "+orderField("coordPackage").selectedOptions[0].textContent.trim());
+  }else{
+    notes.push("المنطقة: "+workflow.area,"عنوان التوصيل: "+workflow.address);
+    if(workflow.inspiration)notes.push("فكرة القطعة: "+workflow.inspiration);
+  }
+  legacy.details=[...notes,legacy.details].join("\n");
+  return {legacy,payload:{...legacy,workflow}};
+}
+function loadPending(){
   try{
-    const response=await fetch("https://incira-orders-api.almazaji-ad.workers.dev/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,id}),signal:controller.signal,credentials:"omit"});
+    const x=JSON.parse(sessionStorage.getItem(PENDING_KEY)||"null");
+    return x&&/^[0-9a-f]{64}$/.test(x.signature)&&/^[0-9a-f-]{36}$/i.test(x.id)
+      ?{signature:x.signature,id:x.id,confirmed:x.confirmed===true,workflow:x.workflow===true}:null;
+  }catch{return null}
+}
+async function requestFingerprint(text){
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+}
+function savePending(){try{if(pendingRequest)sessionStorage.setItem(PENDING_KEY,JSON.stringify(pendingRequest))}catch{}}
+let pendingRequest=loadPending();
+function orderEndpoint(){
+  // Preview runners can opt into a same-origin /request endpoint; production defaults to its current Worker.
+  const candidate=document.querySelector('meta[name="incira-order-endpoint"]')?.content;
+  if(candidate){const target=new URL(candidate,location.origin);if(target.origin===location.origin&&target.pathname==="/request"&&!target.search&&!target.hash)return target.href;}
+  return "https://incira-orders-api.almazaji-ad.workers.dev/request";
+}
+function showSavedOrder(id,kind,replay=false){
+  orderStatus.textContent=(replay?"تم تسجيل هذا الطلب سابقاً.":"تم تسجيل طلبك.")+" رقم المرجع: "+id;
+  if(kind==="digital"||document.querySelector('meta[name="incira-no-external-contact"]'))return;
+  const coordination=kind==="coordination";
+  orderWa.textContent=coordination?"أرسلوا لي أسعار التنسيق على واتساب":"تواصل لتسعير طلب الطباعة";
+  const msg=[coordination?"السلام عليكم، أرسلوا لي أسعار التنسيق في العين.":"السلام عليكم، أبغي عرض سعر لطباعة ثلاثية الأبعاد.","المرجع: "+id].join("\n");
+  orderWa.href=waBase+"?text="+encodeURIComponent(msg);orderWa.hidden=false;
+}
+orderForm.addEventListener("submit",async e=>{
+  e.preventDefault();if(sendingRequest)return;
+  hideOrderFollowUp();
+  let order;
+  try{order=buildOrder();}catch(err){orderStatus.textContent=err.message;return;}
+  const {legacy,payload}=order;
+  sendingRequest=true;submitOrder.disabled=true;orderStatus.textContent="جاري تسجيل الطلب…";
+  let timeout;
+  try{
+    const signature=await requestFingerprint(JSON.stringify(payload));
+    if(pendingRequest&&!pendingRequest.workflow&&pendingRequest.signature===await requestFingerprint(JSON.stringify(legacy))){
+      pendingRequest={...pendingRequest,signature,workflow:true};
+    }
+    if(!pendingRequest||pendingRequest.signature!==signature)pendingRequest={signature,id:crypto.randomUUID(),confirmed:false,workflow:true};
+    savePending();
+    const id=pendingRequest.id;
+    if(pendingRequest.confirmed){showSavedOrder(id,payload.workflow.kind,true);return;}
+    const controller=new AbortController();
+    timeout=setTimeout(()=>controller.abort(),12000);
+    const response=await fetch(orderEndpoint(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,id}),signal:controller.signal,credentials:"omit"});
     const result=await response.json();
     if(!response.ok||result.ok!==true||result.id!==id)throw Error("not confirmed");
-    status.textContent="تم تسجيل طلبك. يمكنك متابعته عبر واتساب.";
-    wa.textContent="متابعة الطلب عبر واتساب";
+    pendingRequest.confirmed=true;savePending();
+    showSavedOrder(id,payload.workflow.kind);
   }catch{
-    status.textContent="لم نتأكد من تسجيل الطلب. أعد المحاولة أو أرسل التفاصيل عبر واتساب.";
-    wa.textContent="إرسال التفاصيل عبر واتساب";
-  }finally{clearTimeout(timeout);sendingRequest=false;btn.disabled=false;}
+    orderStatus.textContent="لم نتأكد من تسجيل الطلب. أعد المحاولة من النموذج؛ ما راح ينحفظ مرتين.";
+  }finally{clearTimeout(timeout);sendingRequest=false;submitOrder.disabled=false;}
 });
 </script>
 </body>
