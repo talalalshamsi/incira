@@ -275,6 +275,9 @@ label{font-size:14px;color:var(--ink);display:block;margin-bottom:6px;font-weigh
 input,select,textarea{width:100%;min-height:48px;padding:13px 16px;border-radius:8px;border:1px solid var(--field-line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;transition:border-color .2s,background .2s}
 textarea{min-height:120px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:0;border-color:var(--wine);background:#fff}
+.phone-wrap{display:flex;gap:8px;align-items:stretch}
+.phone-wrap input{flex:1}
+.dial-prefix{display:flex;align-items:center;padding:0 14px;border:1px solid var(--field-line);border-radius:8px;background:var(--paper);color:var(--ink);font-weight:600;direction:ltr;unicode-bidi:isolate}
 .hint{font-size:13.5px;color:#6B6B6B}
 
 /* ---------- Contact ---------- */
@@ -561,10 +564,11 @@ footer .logo .logo-img{width:158px;height:85px;aspect-ratio:auto;max-width:none;
             <p class="hint">السعر حسب التفاصيل والكمية، ونأكد لك المدة ورسوم التوصيل قبل العربون.</p>
             <div class="row">
               <div><label for="quantity">الكمية <span class="req">*</span></label><input id="quantity" inputmode="numeric" disabled maxlength="6" placeholder="مثال: 24"></div>
-              <div><label for="emirate">إمارة التوصيل <span class="req">*</span></label><select id="emirate" disabled><option value="">اختر إمارة التوصيل</option><option>أبوظبي</option><option>دبي</option><option>الشارقة</option><option>عجمان</option><option>أم القيوين</option><option>رأس الخيمة</option><option>الفجيرة</option><option>العين</option></select></div>
+              <div id="emirateCell"><label for="emirate">إمارة التوصيل <span class="req">*</span></label><select id="emirate" disabled><option value="">اختر إمارة التوصيل</option><option>أبوظبي</option><option>دبي</option><option>الشارقة</option><option>عجمان</option><option>أم القيوين</option><option>رأس الخيمة</option><option>الفجيرة</option><option>العين</option></select></div>
             </div>
+            <div id="cityRow" hidden><label for="city">المدينة <span class="req">*</span></label><input id="city" disabled maxlength="120" placeholder="اسم المدينة"></div>
           </div>
-          <div data-order-kind="coordination print3d" hidden>
+          <div data-order-kind="coordination print3d" hidden id="areaGroup">
             <label for="area">المنطقة <span class="req">*</span></label><input id="area" disabled maxlength="120" placeholder="اسم المنطقة">
           </div>
           <div data-order-kind="print3d" hidden>
@@ -572,7 +576,14 @@ footer .logo .logo-img{width:158px;height:85px;aspect-ratio:auto;max-width:none;
             <div><label for="inspiration">صورة أو فكرة للقطعة (اختياري)</label><input id="inspiration" disabled maxlength="400" placeholder="رابط صورة أو وصف مختصر"><p class="hint">تقدر ترفق الصورة في واتساب بعد ما ينحفظ طلبك.</p></div>
           </div>
           <div><label for="details">التفاصيل <span class="req">*</span></label><textarea id="details" required maxlength="2000" placeholder="الأسماء، الألوان، الستايل اللي يعجبك…"></textarea></div>
-          <div><label for="phone">رقم التواصل <span class="req">*</span></label><input id="phone" type="tel" autocomplete="tel" required maxlength="40"></div>
+          <div data-order-kind="invite digital-other print3d" hidden>
+            <label for="country">الدولة <span class="req">*</span></label>
+            <select id="country" disabled></select>
+          </div>
+          <div><label for="phone">رقم الجوال (عليه واتساب) <span class="req">*</span></label>
+            <div class="phone-wrap"><span class="dial-prefix" id="phonePrefix">+971</span><input id="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="اكتب رقم جوالك بدون رمز الدولة"></div>
+            <p class="hint">اختر الدولة ويظهر رمزها تلقائيًا، واكتب رقم جوالك المحلي فقط — الرقم الناقص أو رقم الهاتف الثابت ما ينرسل.</p>
+          </div>
           <p class="hint">بإرسال الطلب توافق على حفظ بيانات التواصل والتفاصيل لمعالجة طلبك.</p>
           <button class="btn btn-wine" type="submit">سجّل الطلب</button>
           <p id="orderStatus" role="status" aria-live="polite"></p>
@@ -678,6 +689,70 @@ const normalizeDigits=v=>v.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.
 const kindOf=Object.freeze({"دعوة رقمية":"invite","منتج رقمي آخر":"digital-other","تنسيق مناسبة":"coordination","طباعة ثلاثية الأبعاد":"print3d"});
 const requiredByKind=Object.freeze({invite:["digitalPackage"],"digital-other":[],coordination:["area","date","venueAddress"],print3d:["emirate","area","address","quantity"]});
 const labels=Object.freeze({invite:"سجّل الطلب","digital-other":"سجّل الطلب",coordination:"سجّل طلب أسعار التنسيق",print3d:"سجّل طلب التسعير"});
+
+// Country + mobile validation (Talal, 27 Dec 2026): the customer picks the
+// country, sees its dial code as a fixed prefix, and types the local mobile
+// number only. An incomplete number or a landline can never be submitted.
+const COUNTRIES=("AE|971|الإمارات العربية المتحدة;SA|966|السعودية;KW|965|الكويت;QA|974|قطر;BH|973|البحرين;OM|968|عُمان;EG|20|مصر;JO|962|الأردن;LB|961|لبنان;SY|963|سوريا;IQ|964|العراق;PS|970|فلسطين;YE|967|اليمن;SD|249|السودان;LY|218|ليبيا;TN|216|تونس;DZ|213|الجزائر;MA|212|المغرب;MR|222|موريتانيا;SO|252|الصومال;DJ|253|جيبوتي;KM|269|جزر القمر;TR|90|تركيا;IR|98|إيران;PK|92|باكستان;IN|91|الهند;BD|880|بنغلاديش;LK|94|سريلانكا;NP|977|نيبال;AF|93|أفغانستان;MV|960|المالديف;ID|62|إندونيسيا;MY|60|ماليزيا;SG|65|سنغافورة;TH|66|تايلاند;VN|84|فيتنام;PH|63|الفلبين;CN|86|الصين;JP|81|اليابان;KR|82|كوريا الجنوبية;HK|852|هونغ كونغ;TW|886|تايوان;AU|61|أستراليا;NZ|64|نيوزيلندا;GB|44|المملكة المتحدة;IE|353|أيرلندا;FR|33|فرنسا;DE|49|ألمانيا;IT|39|إيطاليا;ES|34|إسبانيا;PT|351|البرتغال;NL|31|هولندا;BE|32|بلجيكا;CH|41|سويسرا;AT|43|النمسا;SE|46|السويد;NO|47|النرويج;DK|45|الدنمارك;FI|358|فنلندا;PL|48|بولندا;CZ|420|التشيك;GR|30|اليونان;RU|7|روسيا;UA|380|أوكرانيا;RO|40|رومانيا;HU|36|المجر;HR|385|كرواتيا;BG|359|بلغاريا;RS|381|صربيا;SK|421|سلوفاكيا;SI|386|سلوفينيا;LT|370|ليتوانيا;LV|371|لاتفيا;EE|372|إستونيا;IS|354|آيسلندا;MT|356|مالطا;CY|357|قبرص;LU|352|لوكسمبورغ;MC|377|موناكو;AD|376|أندورا;LI|423|ليختنشتاين;SM|378|سان مارينو;ME|382|الجبل الأسود;MK|389|مقدونيا الشمالية;AL|355|ألبانيا;BA|387|البوسنة والهرسك;MD|373|مولدوفا;BY|375|بيلاروس;GE|995|جورجيا;AM|374|أرمينيا;AZ|994|أذربيجان;KZ|7|كازاخستان;UZ|998|أوزبكستان;TM|993|تركمانستان;TJ|992|طاجيكستان;KG|996|قيرغيزستان;MN|976|منغوليا;MM|95|ميانمار;KH|855|كمبوديا;LA|856|لاوس;BN|673|بروناي;BT|975|بوتان;TL|670|تيمور الشرقية;US|1|الولايات المتحدة;CA|1|كندا;MX|52|المكسيك;BR|55|البرازيل;AR|54|الأرجنتين;CL|56|تشيلي;CO|57|كولومبيا;PE|51|بيرو;VE|58|فنزويلا;EC|593|الإكوادور;BO|591|بوليفيا;PY|595|باراغواي;UY|598|أوروغواي;GT|502|غواتيمالا;CU|53|كوبا;DO|1|الدومينيكان;HT|509|هايتي;JM|1|جامايكا;PA|507|بنما;CR|506|كوستاريكا;SV|503|السلفادور;HN|504|هندوراس;NI|505|نيكاراغوا;ZA|27|جنوب أفريقيا;NG|234|نيجيريا;KE|254|كينيا;GH|233|غانا;ET|251|إثيوبيا;TZ|255|تنزانيا;UG|256|أوغندا;AO|244|أنغولا;CM|237|الكاميرون;CI|225|ساحل العاج;SN|221|السنغال;ZM|260|زامبيا;ZW|263|زيمبابوي;MZ|258|موزمبيق;MG|261|مدغشقر;MU|230|موريشيوس;BW|267|بوتسوانا;NA|264|ناميبيا;ML|223|مالي;BF|226|بوركينا فاسو;NE|227|النيجر;TD|235|تشاد;GN|224|غينيا;BJ|229|بنين;RW|250|رواندا;BI|257|بوروندي;TG|228|توغو;SL|232|سيراليون;LR|231|ليبيريا;CG|242|الكونغو;CD|243|الكونغو الديمقراطية;GA|241|الغابون;GQ|240|غينيا الاستوائية;ST|239|ساو تومي وبرينسيبي;GM|220|غامبيا;GW|245|غينيا بيساو;CV|238|الرأس الأخضر;SC|248|سيشل;ER|291|إريتريا;CF|236|أفريقيا الوسطى;SS|211|جنوب السودان;LS|266|ليسوتو;SZ|268|إسواتيني;MW|265|ملاوي;FJ|679|فيجي;PG|675|بابوا غينيا الجديدة;SB|677|جزر سليمان;VU|678|فانواتو;NC|687|كاليدونيا الجديدة;PF|689|بولينيزيا الفرنسية;WS|685|ساموا;TO|676|تونغا;KI|686|كيريباتي;FM|691|ميكرونيزيا;MH|692|جزر مارشال;PW|680|بالاو;NR|674|ناورو;TV|688|توفالو").split(";").map(s=>{const[a,b,c]=s.split("|");return{iso:a,dial:b,name:c}});
+const COUNTRY_BY_ISO=Object.fromEntries(COUNTRIES.map(c=>[c.iso,c]));
+const GCC_ISOS=["AE","SA","KW","QA","BH","OM"];
+// Established mobile patterns for the GCC: exact local length + first digits.
+const GCC_MOBILE=Object.freeze({
+  AE:{len:9,test:/^5\d{8}$/},
+  SA:{len:9,test:/^5\d{8}$/},
+  KW:{len:8,test:/^[569]\d{7}$/},
+  QA:{len:8,test:/^[3567]\d{7}$/},
+  BH:{len:8,test:/^3\d{7}$/},
+  OM:{len:8,test:/^[79]\d{7}$/}
+});
+function countryForKind(kind){
+  if(kind==="coordination")return COUNTRY_BY_ISO.AE;
+  const v=orderField("country").value;
+  return COUNTRY_BY_ISO[v]||COUNTRY_BY_ISO.AE;
+}
+function populateCountries(kind){
+  const sel=orderField("country");
+  const list=kind==="print3d"?COUNTRIES.filter(c=>GCC_ISOS.includes(c.iso)):COUNTRIES;
+  const prev=sel.value;
+  sel.innerHTML=list.map(c=>'<option value="'+c.iso+'">'+c.name+" +"+c.dial+"</option>").join("");
+  sel.value=list.some(c=>c.iso===prev)?prev:"AE";
+  orderField("phonePrefix").textContent="+"+countryForKind(kind).dial;
+}
+function updateCountryFields(){
+  const kind=kindOf[valueOf("service")]||"";
+  const ctry=countryForKind(kind);
+  orderField("phonePrefix").textContent="+"+ctry.dial;
+  if(kind!=="print3d")return;
+  const uae=ctry.iso==="AE";
+  const emirate=orderField("emirate");
+  emirate.disabled=!uae;emirate.required=uae;
+  document.getElementById("emirateCell").hidden=!uae;
+  const city=orderField("city");
+  city.disabled=uae;city.required=!uae;
+  document.getElementById("cityRow").hidden=uae;
+  const area=orderField("area");
+  area.disabled=!uae;area.required=uae;
+  document.getElementById("areaGroup").hidden=!uae;
+}
+// Returns {full, country} or throws an Arabic error naming the problem.
+function parseMobile(){
+  const kind=kindOf[valueOf("service")]||"";
+  const ctry=countryForKind(kind);
+  let digits=normalizeDigits(valueOf("phone")).replace(/[^0-9]/g,"");
+  const rule=GCC_MOBILE[ctry.iso];
+  // Strip a pasted dial code only when what remains is exactly a local
+  // number — a Kuwaiti mobile can itself start with 965.
+  if(digits.startsWith(ctry.dial)&&(rule?digits.length===rule.len+ctry.dial.length:digits.length>ctry.dial.length+6))digits=digits.slice(ctry.dial.length);
+  if(digits.startsWith("0")&&(!rule||digits.length===rule.len+1))digits=digits.slice(1);
+  if(rule){
+    if(digits.length!==rule.len)throw Error("رقم الجوال ناقص — اكتب رقم جوالك المحلي كاملًا بدون رمز الدولة ("+rule.len+" أرقام).");
+    if(!rule.test.test(digits))throw Error("يرجى إدخال رقم جوال صحيح عليه واتساب — أرقام الهاتف الثابت لا تصلح للتواصل.");
+  }else{
+    const total=ctry.dial.length+digits.length;
+    if(digits.length<4||total<6||total>15)throw Error("رقم الجوال ناقص — اكتب رقم جوالك المحلي كاملًا بدون رمز الدولة.");
+  }
+  return{full:"+"+ctry.dial+digits,country:ctry.iso};
+}
 const uaeToday=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dubai",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 let sendingRequest=false;
 function hideOrderFollowUp(){orderWa.hidden=true;orderWa.removeAttribute("href");}
@@ -707,11 +782,14 @@ function updateOrderFields(clearStatus=true){
     :"التسليم إلكتروني. ما تحتاج تدخل عنوان توصيل.";
   orderField("date").min=uaeToday();
   orderField("area").placeholder=selected==="coordination"?"اسم المنطقة داخل العين":"اسم المنطقة";
+  populateCountries(selected);
   submitOrder.textContent=labels[selected]||"سجّل الطلب";
   if(clearStatus&&!sendingRequest){hideOrderFollowUp();orderStatus.textContent="";}
   updateCoordNotice();
+  updateCountryFields();
 }
 orderField("service").addEventListener("change",()=>updateOrderFields());
+orderField("country").addEventListener("change",()=>updateCountryFields());
 orderField("date").addEventListener("change",updateCoordNotice);
 orderForm.addEventListener("input",()=>{if(!sendingRequest){hideOrderFollowUp();orderStatus.textContent="";}});
 updateOrderFields(false);
@@ -719,8 +797,7 @@ function buildOrder(){
   const selected=valueOf("service"),type=kindOf[selected];
   if(!type)throw Error("اختر نوع الخدمة أولاً.");
   if(!valueOf("name")||!valueOf("details"))throw Error("أدخل الاسم وتفاصيل الطلب.");
-  const phone=normalizeDigits(valueOf("phone")),digits=phone.replace(/[^0-9]/g,"");
-  if(digits.length<8||digits.length>15||!/^[+0-9\s().-]+$/.test(phone))throw Error("يرجى إدخال رقم تواصل صحيح.");
+  const mob=parseMobile(),phone=mob.full;
   const legacy={name:valueOf("name"),phone,service:type==="digital-other"?"دعوة رقمية":selected,occasion:"",delivery:"",emirate:"",quantity:"",details:valueOf("details")};
   let workflow;
   if(type==="invite"||type==="digital-other"){
@@ -741,11 +818,18 @@ function buildOrder(){
     const raw=normalizeDigits(valueOf("quantity")),quantity=Number(raw);
     const emirate=valueOf("emirate"),area=valueOf("area"),address=valueOf("address");
     if(!/^[0-9]+$/.test(raw)||!Number.isInteger(quantity)||quantity<1||quantity>100000)throw Error("أدخل كمية صحيحة من 1 إلى 100000.");
-    if(!emirate||!area||!address)throw Error("أدخل الإمارة والمنطقة وعنوان التوصيل.");
     const inspiration=valueOf("inspiration");
     if(/^[a-z][a-z0-9+.\-]*:\/\//i.test(inspiration)&&!/^https:\/\//i.test(inspiration))throw Error("استخدم رابط صورة يبدأ بـ HTTPS أو اكتب وصفًا.");
-    workflow={kind:"print3d",quantity,emirate,area,address,...(inspiration?{inspiration}:{})};
-    legacy.emirate=emirate;legacy.quantity=String(quantity);
+    if(mob.country==="AE"){
+      if(!emirate||!area||!address)throw Error("أدخل الإمارة والمنطقة وعنوان التوصيل.");
+      workflow={kind:"print3d",quantity,emirate,area,address,...(inspiration?{inspiration}:{})};
+      legacy.emirate=emirate;
+    }else{
+      const city=valueOf("city");
+      if(!city||!address)throw Error("أدخل المدينة وعنوان التوصيل.");
+      workflow={kind:"print3d",quantity,country:mob.country,city,address,...(inspiration?{inspiration}:{})};
+    }
+    legacy.quantity=String(quantity);
   }
   // The current production API still stores the legacy details column. Preserve
   // the approved selection and physical delivery data there while keeping the
@@ -760,11 +844,15 @@ function buildOrder(){
     notes.push("المنطقة: "+workflow.area,"عنوان المناسبة: "+workflow.venueAddress);
     if(workflow.package)notes.push("الباقة: "+orderField("coordPackage").selectedOptions[0].textContent.trim());
   }else{
-    notes.push("المنطقة: "+workflow.area,"عنوان التوصيل: "+workflow.address);
+    if(workflow.country&&workflow.country!=="AE"){
+      notes.push("الدولة: "+(COUNTRY_BY_ISO[workflow.country]?.name||workflow.country),"المدينة: "+workflow.city,"عنوان التوصيل: "+workflow.address);
+    }else{
+      notes.push("المنطقة: "+workflow.area,"عنوان التوصيل: "+workflow.address);
+    }
     if(workflow.inspiration)notes.push("فكرة القطعة: "+workflow.inspiration);
   }
   legacy.details=[...notes,legacy.details].join("\n");
-  return {legacy,payload:{...legacy,workflow}};
+  return {legacy,payload:{...legacy,workflow,country:mob.country}};
 }
 function loadPending(){
   try{
