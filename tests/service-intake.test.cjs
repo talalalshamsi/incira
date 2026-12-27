@@ -34,7 +34,8 @@ test('digital shows approved packages and sends no physical fields even if stale
  assert.deepEqual(p.calls[0].payload.workflow,{kind:'digital',package:'video-custom'});
  assert.equal(p.calls[0].payload.emirate,'');
  assert.equal(p.calls[0].payload.delivery,'');
- assert.equal(p.calls[0].payload.phone,'0500000000');
+ assert.equal(p.calls[0].payload.phone,'+971500000000');
+ assert.equal(p.calls[0].payload.country,'AE');
  assert.equal(p.$('orderWhatsApp').hidden,true);
  assert.match(p.$('orderStatus').textContent,new RegExp(p.calls[0].payload.id));
 });
@@ -132,4 +133,55 @@ test('styling shows the 200 AED refundable security deposit',async t=>{
  const hint=[...p.d.querySelectorAll('[data-order-kind="coordination"] .hint')].map(x=>x.textContent).join(' ');
  assert.match(hint,/التأمين 200 درهم قابل للاسترداد/);
  assert.doesNotMatch(hint,/500 درهم|يعفيك/);
+});
+
+test('digital: choosing Saudi Arabia prefixes +966 and stores the full mobile',async t=>{
+ const p=await page(t);p.pick('دعوة رقمية');
+ p.fill({digitalPackage:'image-template',country:'SA',phone:'512345678'});
+ p.$('country').dispatchEvent(new p.w.Event('change',{bubbles:true}));
+ await p.submit();assert.equal(p.calls.length,1);
+ assert.equal(p.calls[0].payload.phone,'+966512345678');
+ assert.equal(p.calls[0].payload.country,'SA');
+ assert.equal(p.$('phonePrefix').textContent,'+966');
+});
+test('an incomplete mobile is blocked and never sent',async t=>{
+ const p=await page(t);p.pick('دعوة رقمية');
+ p.fill({digitalPackage:'image-template',phone:'50123'});
+ await p.submit();assert.equal(p.calls.length,0);
+ assert.match(p.$('orderStatus').textContent,/ناقص/);
+});
+test('a UAE landline pattern is blocked as not-a-mobile',async t=>{
+ const p=await page(t);p.pick('دعوة رقمية');
+ p.fill({digitalPackage:'image-template',phone:'423456789'});
+ await p.submit();assert.equal(p.calls.length,0);
+ assert.match(p.$('orderStatus').textContent,/جوال/);
+});
+test('coordination stays locked to the UAE code',async t=>{
+ const p=await page(t);p.pick('تنسيق مناسبة');
+ assert.equal(p.$('country').disabled,true);
+ assert.equal(p.$('phonePrefix').textContent,'+971');
+ p.fill({date:'2030-01-02',area:'الجيمي',venueAddress:'قاعة الورد'});
+ await p.submit();assert.equal(p.calls.length,1);
+ assert.equal(p.calls[0].payload.phone,'+971500000000');
+ assert.equal(p.calls[0].payload.country,'AE');
+});
+test('3D: the country list is the GCC six only; Kuwait uses a city instead of an emirate',async t=>{
+ const p=await page(t);p.pick('طباعة ثلاثية الأبعاد');
+ assert.deepEqual([...p.$('country').options].map(o=>o.value),['AE','SA','KW','QA','BH','OM']);
+ p.fill({country:'KW',city:'مدينة الكويت',address:'شارع الخليج، عمارة 4',quantity:'3',phone:'91234567'});
+ p.$('country').dispatchEvent(new p.w.Event('change',{bubbles:true}));
+ assert.equal(p.$('emirate').disabled,true);
+ assert.equal(p.$('city').disabled,false);
+ await p.submit();assert.equal(p.calls.length,1);
+ assert.deepEqual(p.calls[0].payload.workflow,{kind:'print3d',quantity:3,country:'KW',city:'مدينة الكويت',address:'شارع الخليج، عمارة 4'});
+ assert.equal(p.calls[0].payload.phone,'+96591234567');
+ assert.equal(p.calls[0].payload.country,'KW');
+ assert.match(p.calls[0].payload.details,/المدينة: مدينة الكويت/);
+});
+test('3D: a too-short Kuwaiti number is blocked',async t=>{
+ const p=await page(t);p.pick('طباعة ثلاثية الأبعاد');
+ p.fill({country:'KW',city:'حولي',address:'عنوان',quantity:'1',phone:'912345'});
+ p.$('country').dispatchEvent(new p.w.Event('change',{bubbles:true}));
+ await p.submit();assert.equal(p.calls.length,0);
+ assert.match(p.$('orderStatus').textContent,/ناقص/);
 });
