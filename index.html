@@ -161,6 +161,8 @@ h1 em{font-style:normal;color:var(--gold-text)}
 /* ---------- 3D section ---------- */
 .p3d{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
 .p3d .vis{border-radius:8px;overflow:hidden;aspect-ratio:1/1;border:1px solid var(--line)}
+.p3d .pieces{background:linear-gradient(160deg,#FCF5EE,#FCF5EE);display:grid;place-items:center}
+.p3d .pieces svg{width:64%;height:auto}
 .items{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0 30px}
 .item{display:flex;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:15.5px;color:var(--ink);transition:border-color .3s}
 .item:hover{border-color:var(--gold)}
@@ -420,13 +422,7 @@ footer .logo .logo-img{width:158px;height:85px;aspect-ratio:auto;max-width:none;
 
   <section id="print3d">
     <div class="wrap p3d">
-      <div class="vis-wrap reveal"><div class="vis printer"><div class="pr" aria-hidden="true">
-            <div class="frame"></div>
-            <div class="glow"></div>
-            <div class="obj"><svg viewBox="0 0 100 90"><path d="M50 86S8 60 8 30A20 20 0 0 1 50 18a20 20 0 0 1 42 12c0 30-42 56-42 56z" fill="none" stroke="#D4AF37" stroke-width="2" stroke-dasharray="3 3"/><g class="fill"><path d="M50 86S8 60 8 30A20 20 0 0 1 50 18a20 20 0 0 1 42 12c0 30-42 56-42 56z" fill="#7A1322"/><g stroke="rgba(255,255,255,.18)" stroke-width="1"><line x1="0" x2="100" y1="14" y2="14"/><line x1="0" x2="100" y1="19" y2="19"/><line x1="0" x2="100" y1="24" y2="24"/><line x1="0" x2="100" y1="29" y2="29"/><line x1="0" x2="100" y1="34" y2="34"/><line x1="0" x2="100" y1="39" y2="39"/><line x1="0" x2="100" y1="44" y2="44"/><line x1="0" x2="100" y1="49" y2="49"/><line x1="0" x2="100" y1="54" y2="54"/><line x1="0" x2="100" y1="59" y2="59"/><line x1="0" x2="100" y1="64" y2="64"/><line x1="0" x2="100" y1="69" y2="69"/><line x1="0" x2="100" y1="74" y2="74"/><line x1="0" x2="100" y1="79" y2="79"/><line x1="0" x2="100" y1="84" y2="84"/><line x1="0" x2="100" y1="89" y2="89"/></g></g></svg></div>
-            <div class="bed"></div>
-            <div class="rail"><div class="head"></div></div>
-          </div></div><p class="cap">✦ نطبع قطعتك طبقة فوق طبقة، بدقة وبالألوان اللي تختارها</p></div>
+      <div class="vis-wrap reveal"><div class="vis pieces"><svg viewBox="0 0 200 200" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M82 16 L100 62 L118 16" stroke="#D4AF37" stroke-width="5"/><path d="M89 16 L100 48 L111 16" stroke="#7A1322" stroke-width="3"/><circle cx="100" cy="84" r="25" stroke="#7A1322" stroke-width="3.5"/><circle cx="100" cy="84" r="16.5" stroke="#D4AF37" stroke-width="2.5"/><path d="M100 75.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#D4AF37"/><path d="M36 130 L57 119 L78 130 L78 152 L57 163 L36 152 Z" stroke="#7A1322" stroke-width="3"/><path d="M36 130 L57 141 L78 130 M57 141 L57 163" stroke="#D4AF37" stroke-width="2.5"/><path d="M116 152 L170 152 L161 128 L125 128 Z" stroke="#7A1322" stroke-width="3"/><path d="M133 140 L153 140" stroke="#D4AF37" stroke-width="3"/><path d="M26 176 L174 176" stroke="#7A1322" stroke-width="3"/><path d="M84 186 L116 186" stroke="#D4AF37" stroke-width="3"/></svg></div><p class="cap">✦ نطبع قطعتك طبقة فوق طبقة، بدقة وبالألوان اللي تختارها</p></div>
       <div class="reveal">
         <span class="kicker">الطباعة ثلاثية الأبعاد</span>
         <h2 class="ruqaa">نصمم ونجهز كل اللي تبونه</h2>
