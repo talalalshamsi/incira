@@ -1,0 +1,5 @@
+# INCIRA — https://incira.ae
+User-agent: *
+Allow: /
+
+Sitemap: https://incira.ae/sitemap.xml
